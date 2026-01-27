@@ -6,6 +6,8 @@ class UrlImportService
   include UrlValidator
 
   URL_PATTERN = %r{https?://\S+}
+  # Pattern to match domain names (e.g., "example.com", "subdomain.example.com")
+  DOMAIN_PATTERN = /\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}\b/i
 
   attr_reader :list, :file, :errors, :imported_count, :skipped_count
 
@@ -53,7 +55,19 @@ class UrlImportService
 
   def extract_urls
     content = @file.read
-    content.scan(URL_PATTERN)
+
+    # Extract full URLs (with http/https)
+    full_urls = content.scan(URL_PATTERN)
+
+    # Extract domain names and convert to URLs
+    domains = content.scan(DOMAIN_PATTERN)
+    domain_urls = domains.map { |domain| normalize_url(domain) }
+
+    # Combine and deduplicate
+    all_urls = (full_urls + domain_urls).uniq
+
+    # Clean up URLs (remove trailing punctuation, etc.)
+    all_urls.map { |url| clean_url(url) }.compact
   end
 
   def filter_and_deduplicate(urls)
@@ -69,6 +83,28 @@ class UrlImportService
     @skipped_count = urls.length - new_urls.length
 
     new_urls
+  end
+
+  def normalize_url(domain)
+    # Remove common prefixes that might be captured
+    domain = domain.gsub(/^www\./, "")
+
+    # Add https:// if not present
+    domain.start_with?("http://") || domain.start_with?("https://") ? domain : "https://#{domain}"
+  end
+
+  def clean_url(url)
+    # Remove trailing punctuation and special characters
+    cleaned = url.gsub(/[›»«\s]+$/, "").gsub(/[\s›»«]+/, "")
+
+    # Remove trailing dots, commas, etc.
+    cleaned = cleaned.gsub(/[.,;:!?]+$/, "")
+
+    # Validate that it's a proper URL
+    return nil if cleaned.blank?
+    return nil unless cleaned.match?(/^https?:\/\//) || cleaned.match?(DOMAIN_PATTERN)
+
+    cleaned
   end
 
   def import_urls(urls)

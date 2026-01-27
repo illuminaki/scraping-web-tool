@@ -81,18 +81,13 @@ class EmailCampaignService
   end
 
   def deliver_email(body, image_url)
-    # Use your mailer here
-    if defined?(SimpleEmailMailer)
-      SimpleEmailMailer.send_email(@email, @subject, body, image_url).deliver_now
-    else
-      # Fallback to Action Mailer
-      CampaignMailer.campaign_email(
-        to: @email,
-        subject: @subject,
-        body: body,
-        image_url: image_url
-      ).deliver_now
-    end
+    # Use CampaignMailer
+    CampaignMailer.campaign_email(
+      to: @email,
+      subject: @subject,
+      body: body,
+      image_url: image_url
+    ).deliver_now
   end
 
   def create_sent_email_record(message_id)

@@ -47,11 +47,13 @@ module UrlValidator
     lasnoticiasenred.com
     cybo.com
     espaciourbano.com
+    tripadvisor.com
     tripadvisor.co
     tripadvisor.es
     tripadvisor.com.ar
     tripadvisor.ie
     tripadvisor.co.nz
+    reddit.com
     booking.com
     kayak.com.co
     trivago.com.co
@@ -114,7 +116,7 @@ module UrlValidator
       return true if url.blank?
 
       uri = URI.parse(url)
-      domain = uri.host&.downcase&.gsub(/^www\./, '')
+      domain = uri.host&.downcase&.gsub(/^www\./, "")
 
       excluded_domains.any? { |excluded| domain&.include?(excluded) }
     rescue URI::InvalidURIError

@@ -22,6 +22,7 @@ gem "jbuilder"
 # Background job processing
 gem "sidekiq", "~> 7.0"
 gem "redis", "~> 5.0"
+gem "connection_pool", "~> 2.4" # Fix compatibility with Sidekiq 7.x
 
 # Web scraping
 gem "nokogiri", "~> 1.15"

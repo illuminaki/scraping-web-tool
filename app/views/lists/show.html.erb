@@ -1,15 +1,175 @@
-<% content_for :title, "Showing list" %>
-
-<div class="md:w-2/3 w-full">
-  <% if notice.present? %>
-    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
-  <% end %>
-
-  <h1 class="font-bold text-4xl">Showing list</h1>
-
-  <%= render @list %>
-
-  <%= link_to "Edit this list", edit_list_path(@list), class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
-  <%= link_to "Back to lists", lists_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
-  <%= button_to "Destroy this list", @list, method: :delete, form_class: "sm:inline-block mt-2 sm:mt-0 sm:ml-2", class: "w-full rounded-md px-3.5 py-2.5 text-white bg-red-600 hover:bg-red-500 font-medium cursor-pointer", data: { turbo_confirm: "Are you sure?" } %>
+<% content_for :title, @list.name %>
+<div class="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+  <div class="container mx-auto px-4 py-8 max-w-7xl">
+    <% if notice.present? %>
+      <div class="mb-6 bg-emerald-500/20 border border-emerald-500/50 text-emerald-300 px-6 py-4 rounded-xl flex items-center gap-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span><%= notice %></span>
+      </div>
+    <% end %>
+    <% if alert.present? %>
+      <div class="mb-6 bg-red-500/20 border border-red-500/50 text-red-300 px-6 py-4 rounded-xl flex items-center gap-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span><%= alert %></span>
+      </div>
+    <% end %>
+    <div class="bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-6 mb-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 bg-gradient-to-br from-violet-500 to-purple-600 rounded-xl flex items-center justify-center">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          </div>
+          <div>
+            <h1 class="text-3xl font-bold text-white"><%= @list.name %></h1>
+            <p class="text-slate-400"><%= @list.location.presence || "Sin ubicación" %></p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <%= link_to edit_list_path(@list), class: "inline-flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-xl" do %>Editar<% end %>
+          <%= link_to lists_path, class: "inline-flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-xl" do %>Volver<% end %>
+          <%= button_to @list, method: :delete, data: { turbo_confirm: "¿Eliminar?" }, class: "inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl" do %>Eliminar<% end %>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+        <div class="bg-white/5 rounded-xl p-4 text-center"><div class="text-3xl font-bold text-white"><%= @list.registers.count %></div><div class="text-slate-400 text-sm">Total URLs</div></div>
+        <div class="bg-white/5 rounded-xl p-4 text-center"><div class="text-3xl font-bold text-emerald-400"><%= @list.registers.where.not(title: [nil, ""]).count %></div><div class="text-slate-400 text-sm">Scrapeados</div></div>
+        <div class="bg-white/5 rounded-xl p-4 text-center"><div class="text-3xl font-bold text-amber-400"><%= @list.registers.where(title: [nil, ""]).count %></div><div class="text-slate-400 text-sm">Pendientes</div></div>
+        <div class="bg-white/5 rounded-xl p-4 text-center"><div class="text-3xl font-bold text-blue-400"><%= @list.registers.where.not(emails: [nil, ""]).count %></div><div class="text-slate-400 text-sm">Con Email</div></div>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div class="bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-6 hover:border-blue-500/50">
+        <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+        </div>
+        <h3 class="text-lg font-semibold text-white mb-2">Importar URLs</h3>
+        <p class="text-slate-400 text-sm mb-4">Sube archivo TXT con URLs</p>
+        <%= form_tag(import_txt_list_path(@list), multipart: true, class: "space-y-3") do %>
+          <input type="file" name="file" accept=".txt" class="block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-violet-600 file:text-white cursor-pointer bg-white/5 rounded-lg border border-white/10"/>
+          <%= submit_tag "Importar", class: "w-full py-2.5 px-4 bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-medium rounded-xl cursor-pointer" %>
+        <% end %>
+      </div>
+      <div class="bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-6 hover:border-emerald-500/50">
+        <div class="w-12 h-12 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-xl flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+        <h3 class="text-lg font-semibold text-white mb-2">Scrapear Lista</h3>
+        <p class="text-slate-400 text-sm mb-4">Extrae datos de URLs</p>
+        <%= button_to start_scraping_list_path(@list), method: :post, class: "w-full py-2.5 px-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-medium rounded-xl flex items-center justify-center gap-2" do %>Iniciar Scraping<% end %>
+      </div>
+      <div class="bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-6 hover:border-green-500/50">
+        <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-lime-500 rounded-xl flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        </div>
+        <h3 class="text-lg font-semibold text-white mb-2">Exportar Excel</h3>
+        <p class="text-slate-400 text-sm mb-4">Descarga datos XLSX</p>
+        <%= link_to generate_excel_list_path(@list), class: "w-full py-2.5 px-4 bg-gradient-to-r from-green-600 to-lime-600 text-white font-medium rounded-xl flex items-center justify-center gap-2" do %>Descargar Excel<% end %>
+      </div>
+      <div class="bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-6 hover:border-purple-500/50">
+        <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        </div>
+        <h3 class="text-lg font-semibold text-white mb-2">Envío Masivo</h3>
+        <p class="text-slate-400 text-sm mb-4">Emails masivos</p>
+        <button type="button" onclick="document.getElementById('massEmailModal').classList.remove('hidden')" class="w-full py-2.5 px-4 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-medium rounded-xl">Enviar Campaña</button>
+      </div>
+    </div>
+    <div class="bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 p-6 mb-8">
+      <h3 class="text-lg font-semibold text-white mb-4">Agregar URL Individual</h3>
+      <%= form_with(model: Register.new, url: registers_path, class: "flex gap-3") do |form| %>
+        <%= form.hidden_field :list_id, value: @list.id %>
+        <div class="flex-1"><%= form.text_field :url, placeholder: "https://ejemplo.com", class: "w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-500 focus:ring-2 focus:ring-violet-500" %></div>
+        <%= form.submit "Agregar", class: "px-6 py-3 bg-violet-600 hover:bg-violet-700 text-white font-medium rounded-xl cursor-pointer" %>
+      <% end %>
+    </div>
+    <div class="bg-white/5 backdrop-blur-xl rounded-2xl border border-white/10 overflow-hidden">
+      <div class="p-6 border-b border-white/10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <h3 class="text-lg font-semibold text-white">Registros (<%= @list.registers.count %>)</h3>
+        <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Buscar..." class="px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-500 text-sm"/>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full" id="registersTable">
+          <thead class="bg-white/5"><tr>
+            <th class="px-6 py-4 text-left text-xs font-medium text-slate-400 uppercase">URL</th>
+            <th class="px-6 py-4 text-left text-xs font-medium text-slate-400 uppercase">Título</th>
+            <th class="px-6 py-4 text-left text-xs font-medium text-slate-400 uppercase">Email</th>
+            <th class="px-6 py-4 text-left text-xs font-medium text-slate-400 uppercase">Teléfono</th>
+            <th class="px-6 py-4 text-left text-xs font-medium text-slate-400 uppercase">Estado</th>
+            <th class="px-6 py-4 text-center text-xs font-medium text-slate-400 uppercase">Acciones</th>
+          </tr></thead>
+          <tbody class="divide-y divide-white/5">
+            <% @list.registers.order(created_at: :desc).each do |register| %>
+              <tr class="hover:bg-white/5">
+                <td class="px-6 py-4"><a href="<%= register.url %>" target="_blank" class="text-blue-400 hover:text-blue-300 text-sm"><%= truncate(register.url, length: 40) %></a></td>
+                <td class="px-6 py-4 text-white text-sm"><%= register.title.presence || "-" %></td>
+                <td class="px-6 py-4"><% if register.emails.present? %><span class="text-emerald-400 text-sm"><%= truncate(register.emails, length: 30) %></span><% else %><span class="text-slate-500 text-sm">-</span><% end %></td>
+                <td class="px-6 py-4 text-slate-300 text-sm"><%= register.phones.presence || "-" %></td>
+                <td class="px-6 py-4"><% if register.title.present? %><span class="px-2 py-1 bg-emerald-500/20 text-emerald-400 text-xs rounded-full">Scrapeado</span><% else %><span class="px-2 py-1 bg-amber-500/20 text-amber-400 text-xs rounded-full">Pendiente</span><% end %></td>
+                <td class="px-6 py-4">
+                  <div class="flex items-center justify-center gap-2">
+                    <%= link_to register_path(register), class: "p-2 text-slate-400 hover:text-white rounded-lg" do %><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg><% end %>
+                    <% if register.emails.present? %><button type="button" onclick="openEmailModal('<%= register.id %>', '<%= j(register.emails.to_s.split(',').first.to_s.strip) %>')" class="p-2 text-purple-400 hover:text-purple-300 rounded-lg"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></button><% end %>
+                    <%= button_to register_path(register), method: :delete, data: { turbo_confirm: "¿Eliminar?" }, class: "p-2 text-red-400 hover:text-red-300 rounded-lg" do %><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg><% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+            <% if @list.registers.empty? %><tr><td colspan="6" class="px-6 py-12 text-center text-slate-400"><p class="text-lg font-medium">No hay registros</p><p class="text-sm">Importa un archivo TXT o agrega URLs</p></td></tr><% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 </div>
+<div id="emailModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+  <div class="flex items-center justify-center min-h-screen px-4">
+    <div class="fixed inset-0 bg-black/70" onclick="closeEmailModal()"></div>
+    <div class="relative bg-slate-900 rounded-2xl border border-white/10 w-full max-w-lg p-6">
+      <button onclick="closeEmailModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white">X</button>
+      <h3 class="text-xl font-semibold text-white mb-6">Enviar Email</h3>
+      <%= form_tag(send_email_list_path(@list), method: :post) do %>
+        <input type="hidden" name="email_campaign[register_id]" id="modalRegisterId"/>
+        <div class="space-y-4">
+          <div><label class="block text-sm text-slate-300 mb-2">Destinatario</label><input type="email" name="email_campaign[email]" id="modalEmail" required class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white"/></div>
+          <div><label class="block text-sm text-slate-300 mb-2">Asunto</label><input type="text" name="email_campaign[subject]" required class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white"/></div>
+          <div><label class="block text-sm text-slate-300 mb-2">Mensaje</label><textarea name="email_campaign[body]" rows="5" required class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white resize-none"></textarea></div>
+        </div>
+        <div class="flex gap-3 mt-6">
+          <button type="button" onclick="closeEmailModal()" class="flex-1 py-3 px-4 bg-slate-700 text-white rounded-xl">Cancelar</button>
+          <button type="submit" class="flex-1 py-3 px-4 bg-purple-600 text-white rounded-xl">Enviar</button>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+<div id="massEmailModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+  <div class="flex items-center justify-center min-h-screen px-4">
+    <div class="fixed inset-0 bg-black/70" onclick="document.getElementById('massEmailModal').classList.add('hidden')"></div>
+    <div class="relative bg-slate-900 rounded-2xl border border-white/10 w-full max-w-lg p-6">
+      <button onclick="document.getElementById('massEmailModal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-white">✕</button>
+      <h3 class="text-xl font-semibold text-white mb-2">Campaña Masiva</h3>
+      <p class="text-slate-400 text-sm mb-6">Se enviará a <%= @list.registers.where.not(emails: [nil, ""]).count %> registros con email</p>
+      <%= form_tag(send_email_list_path(@list), method: :post) do %>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm text-slate-300 mb-2">Asunto</label>
+            <input type="text" name="subject" required class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white"/>
+          </div>
+          <div>
+            <label class="block text-sm text-slate-300 mb-2">Mensaje</label>
+            <textarea name="body" rows="5" required class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white resize-none"></textarea>
+          </div>
+        </div>
+        <div class="flex gap-3 mt-6">
+          <button type="button" onclick="document.getElementById('massEmailModal').classList.add('hidden')" class="flex-1 py-3 px-4 bg-slate-700 hover:bg-slate-600 text-white rounded-xl">Cancelar</button>
+          <button type="submit" class="flex-1 py-3 px-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-medium rounded-xl">Enviar a Todos</button>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+<script>
+function openEmailModal(id, email) { document.getElementById('modalRegisterId').value = id; document.getElementById('modalEmail').value = email; document.getElementById('emailModal').classList.remove('hidden'); }
+function closeEmailModal() { document.getElementById('emailModal').classList.add('hidden'); }
+function filterTable() { var f = document.getElementById('searchInput').value.toLowerCase(); document.querySelectorAll('#registersTable tbody tr').forEach(function(r) { r.style.display = r.textContent.toLowerCase().includes(f) ? '' : 'none'; }); }
+</script>

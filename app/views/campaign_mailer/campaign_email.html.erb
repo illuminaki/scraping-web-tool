@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta content='text/html; charset=UTF-8' http-equiv='Content-Type' />
+  </head>
+  <body>
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+      <% if @image_url.present? %>
+        <div style="text-align: center; margin-bottom: 20px;">
+          <img src="<%= @image_url %>" alt="Campaign Image" style="max-width: 100%; height: auto; border-radius: 8px;">
+        </div>
+      <% end %>
+      
+      <div style="white-space: pre-wrap; line-height: 1.6; color: #333;">
+        <%= @body %>
+      </div>
+      
+      <hr style="margin-top: 30px; border: 0; border-top: 1px solid #eee;">
+      <p style="font-size: 12px; color: #999; text-align: center;">
+        Enviado a través de Scraping Web Tool
+      </p>
+    </div>
+  </body>
+</html>

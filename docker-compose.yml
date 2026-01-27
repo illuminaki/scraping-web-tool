@@ -45,6 +45,8 @@ services:
         condition: service_healthy
       redis_scraping_web_tool:
         condition: service_healthy
+    env_file:
+      - .env
     environment:
       RAILS_ENV: development
       DATABASE_HOST: db_scraping_web_tool
